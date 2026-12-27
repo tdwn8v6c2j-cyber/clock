@@ -1,0 +1,9 @@
+# RiderPilot Capture Test 0.1
+
+Separate diagnostic Android app, not a delivery optimizer. No auto-accept, no gestures, no overlay, no network permission. Android 11+.
+
+Install the debug APK only after build verification. Open it, enable notification access and read-only accessibility in Android settings, then tap Start 8-hour test. Use Uber Driver and Deliveroo Rider normally. Do not force-stop Capture. Android may suspend services or disallow some view access; the test is intended to discover that. Stop at the end of the shift and export the JSONL report to Files. Review before sharing. Export/recording is local, not automatic upload. You can delete the report at any time. An 8-hour maximum and 2 MB cap apply. Device reboot or a later session may affect relative timestamps. Sessions append to the local report until deletion.
+
+The accessibility collector requests visible interactive windows and filters package names (Uber Driver and candidate Deliveroo Rider IDs). It records redacted field classifications, numerical fees/mileage/minutes, whether a postcode/coordinate label/countdown is present, standard button labels and structural counts. It never writes full source text, postcode values, addresses, names, screenshots, precise locations or account details. It does not capture hidden backend data or map pin coordinates. The classifier test covers the sample structure and privacy. Report signals are heuristic and do not prove whether every actual offer was observed. Compare with recollection of offers or manually noted counts while stationary. Never collect while operating the phone on the move.
+
+Build via GitHub Actions included workflow or local Android Studio/Gradle 8.9 with JDK 17 and SDK 35: gradle :app:assembleDebug. Debug APK is app/build/outputs/apk/debug/app-debug.apk. No SDK or Gradle in initial authoring environment. The pure Java classifier test is separate from an Android app compile/device test.
