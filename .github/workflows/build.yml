@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,6 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
       - name: Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Test privacy classifier
@@ -27,9 +28,19 @@ jobs:
           java -cp /tmp/riderprobe uk.riderpilot.capture.FieldProbeTest
       - name: Build APK
         run: gradle :app:assembleDebug --no-daemon
+      - name: Verify signed APK
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk RiderPilot-Capture-Test.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RiderPilot-Capture-Test-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: RiderPilot-Capture-Test.apk
           if-no-files-found: error
+
+      - name: Publish downloadable test APK
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create capture-test-v0.1 RiderPilot-Capture-Test.apk --target "$GITHUB_SHA" --title "RiderPilot Capture Test 0.1" --notes "Read-only Android diagnostic build; no order acceptance or network access."
