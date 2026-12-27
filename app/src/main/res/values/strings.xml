@@ -1,0 +1,1 @@
+<resources><string name="service_description">Read-only diagnostic for visible Uber Driver and Deliveroo Rider offer fields. Records redacted field presence only while a test session is active. Does not click or accept orders.</string></resources>
